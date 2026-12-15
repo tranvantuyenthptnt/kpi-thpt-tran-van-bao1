@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+<!-- ... existing code ... -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Phân công chuyên môn / Nghiệp vụ và kiêm nhiệm</label>
+          <textarea id="afm-assignment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="Nhập lớp giảng dạy, công tác chủ nhiệm hoặc nhiệm vụ được giao..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700" id="afm-pwd-label">Đặt mật khẩu đăng nhập</label>
+              <button type="button" onclick="document.getElementById('afm-password').value='123456'; document.getElementById('afm-require-change').checked=true;" class="text-[11px] font-extrabold text-blue-700 hover:underline">Đặt về 123456</button>
+            </div>
+            <input type="text" id="afm-password" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono font-bold text-navy-900" placeholder="Mặc định: 123456">
+          </div>
+          <div class="space-y-2 pt-1 sm:pt-4">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="afm-require-change" checked class="w-4 h-4 accent-navy-900">
+              <label for="afm-require-change" class="font-semibold text-slate-700">Bắt buộc đổi mật khẩu khi đăng nhập</label>
+            </div>
+            <div id="afm-regen-wrap" class="hidden flex items-center gap-2">
+              <input type="checkbox" id="afm-regen-tasks" class="w-4 h-4 accent-amber-600">
+              <label for="afm-regen-tasks" class="font-semibold text-amber-800">Khởi tạo lại Phiếu giao việc 70đ theo vai trò mới</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="afm-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+<!-- ... existing code ... -->
+          <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5">
+              <div id="user-avatar-badge" class="w-7 h-7 rounded-lg bg-amber-400 text-navy-950 font-extrabold text-xs flex items-center justify-center shrink-0">HT</div>
+              <div class="leading-tight">
+                <div class="text-xs font-extrabold text-white" id="current-user-name">Trần Văn Tuyền</div>
+                <div class="text-[10px] text-blue-200" id="current-user-role">Hiệu trưởng</div>
+              </div>
+            </div>
+            <button id="ht-quick-accounts-btn" onclick="switchMainView('accounts')" class="hidden px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 text-xs font-extrabold flex items-center gap-1.5 shadow-sm" title="Mở nhanh Phân hệ Quản lý Tài khoản">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+              <span>Quản lý TK (<span id="ht-quick-accounts-count">62</span>)</span>
+            </button>
+            <button onclick="document.getElementById('web-deploy-guide-modal').classList.remove('hidden')" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-bold flex items-center gap-1" title="Xem hướng dẫn đưa lên Web & Đồng bộ dữ liệu">
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-300"></i>
+              <span class="hidden xl:inline">Hướng dẫn Web</span>
+            </button>
+            <button onclick="document.getElementById('confirm-reset-modal').classList.remove('hidden')" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-bold flex items-center gap-1" title="Khôi phục dữ liệu mặc định">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden xl:inline">Mặc định</span>
+            </button>
+            <button onclick="openChangePasswordModal(false)" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 text-xs font-bold flex items-center gap-1" title="Đổi mật khẩu tài khoản">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span class="hidden sm:inline">Đổi MK</span>
+            </button>
+            <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-rose-500/85 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Đổi TK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh Tab Chức năng (Tự động xuống dòng hiển thị đủ tất cả mục) & Bộ chọn Kỳ/Tháng -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 pb-2.5 pt-2 border-t border-white/10">
+          <nav class="flex flex-wrap items-center gap-1.5" id="main-nav-tabs"></nav>
+
+          <div class="flex items-center gap-2 self-start xl:self-center shrink-0">
+<!-- ... existing code ... -->
+      <!-- ==================== VIEW 6: QUẢN LÝ TÀI KHOẢN VIÊN CHỨC & NLĐ (CHỈ DÀNH CHO HIỆU TRƯỞNG) ==================== -->
+      <section id="view-accounts" class="app-view hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900">Quản trị Hệ thống • Phân quyền Hiệu trưởng (Trần Văn Tuyền)</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1" id="acc-header-title">Quản lý Danh sách 62 Tài khoản Viên chức &amp; Người lao động</h2>
+            <p class="text-xs text-slate-500">Thêm tài khoản mới (tự động gợi ý tên đăng nhập không dấu, khởi tạo Phiếu giao việc chuẩn 70 điểm &amp; bảng chấm 4 Quý/Cả năm), sửa đổi trực tiếp thông tin, đặt lại mật khẩu hoặc xoá tài khoản an toàn.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="exportAccountsListExcel()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+              <span>Xuất DS Tài khoản (.xlsx)</span>
+            </button>
+            <button type="button" onclick="openAccountFormModal(null)" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="user-plus" class="w-4 h-4 text-amber-300"></i>
+              <span>+ Thêm tài khoản mới</span>
+            </button>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 4. QUẢN LÝ STATE, KHỞI TẠO DỮ LIỆU MẪU & CÔNG THỨC TÍNH ĐIỂM CHUẨN QUY CHẾ
+    // =========================================================================
+    const STORAGE_KEY = 'TVB_KPI_SYSTEM_2026_2027_V6';
+    let appState = null;
+<!-- ... existing code ... -->
+    function updateAllPersonnelCounters() {
+      const total = USERS_DATA.length;
+      const countLbl = document.getElementById('login-account-count-label');
+      if (countLbl) countLbl.textContent = `Tài khoản Viên chức / Người lao động (${total} hồ sơ)`;
+      const quickCnt = document.getElementById('ht-quick-accounts-count');
+      if (quickCnt) quickCnt.textContent = String(total);
+      const accHeader = document.getElementById('acc-header-title');
+      if (accHeader) accHeader.textContent = `Quản lý Danh sách ${total} Tài khoản Viên chức & Người lao động`;
+      const bm06UnitFilter = document.getElementById('bm06-unit-filter');
+      if (bm06UnitFilter && bm06UnitFilter.options.length > 0) {
+        bm06UnitFilter.options[0].textContent = `Tất cả đơn vị (${total} hồ sơ)`;
+      }
+    }
+
+    function loginAsUser(uid) {
+      currentUser = USERS_DATA.find(u => u.id === uid) || USERS_DATA[0];
+      const authRec = ensureAuthRecord(currentUser);
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('current-user-name').textContent = currentUser.name;
+      document.getElementById('current-user-role').textContent = `${currentUser.position} • ${currentUser.unitName}`;
+      document.getElementById('user-avatar-badge').textContent = currentUser.roleType;
+
+      const quickAccBtn = document.getElementById('ht-quick-accounts-btn');
+      if (quickAccBtn) {
+        if (currentUser.roleType === 'HT') quickAccBtn.classList.remove('hidden');
+        else quickAccBtn.classList.add('hidden');
+      }
+
+      updateAllPersonnelCounters();
+      renderMainNavTabs();
+      populateUnitSelectorsByRole();
+
+      if (currentUser.roleType === 'HT') switchMainView('accounts');
+      else switchMainView('personal');
+
+      // Bắt buộc đổi mật khẩu ngay sau khi đăng nhập nếu chưa đổi mật khẩu mặc định
+      if (!authRec.changed) {
+        openChangePasswordModal(true);
+      }
+
+      lucide.createIcons();
+    }
+
+    function logout() {
+      closeChangePasswordModal(true);
+      currentUser = null;
+      const quickAccBtn = document.getElementById('ht-quick-accounts-btn');
+      if (quickAccBtn) quickAccBtn.classList.add('hidden');
+      populateLoginSelect();
+      updateAllPersonnelCounters();
+      document.getElementById('login-password').value = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      lucide.createIcons();
+    }
+<!-- ... existing code ... -->
+      const rows = filtered.map((u, idx) => {
+        const authRec = ensureAuthRecord(u);
+        const tasks = getUserTasks(u);
+        const totPts = round2(tasks.reduce((s, t) => s + Number(t.pts || 0), 0));
+        const isSelf = u.id === currentUser.id;
+        return `
+          <tr class="border-b border-slate-200 hover:bg-slate-50">
+            <td class="p-3 text-center font-bold text-slate-600">${idx + 1}</td>
+            <td class="p-3">
+              <div class="font-extrabold text-slate-900">${u.name}</div>
+              <div class="text-[11px] text-slate-500">${u.position} (${u.vtvlCode} • ${u.rank})</div>
+              <div class="text-[11px] text-slate-500 truncate max-w-xs" title="${u.assignment || ''}">${u.assignment || ''}</div>
+            </td>
+            <td class="p-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono font-extrabold text-navy-900">${u.username}</span>
+              <div class="mt-1">
+                ${authRec.changed
+                  ? `<span class="text-[10px] font-bold text-emerald-700">✓ Đã đổi MK riêng</span>`
+                  : `<span class="text-[10px] font-semibold text-amber-700">MK mặc định: ${authRec.password || '123456'}</span>`}
+              </div>
+            </td>
+            <td class="p-3">
+              <div class="font-bold text-slate-800">${u.unitName}</div>
+              <div class="text-[10px] text-emerald-700 font-bold">${tasks.length} việc • ${fmt2(totPts)}đ</div>
+            </td>
+            <td class="p-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.isContract ? 'bg-slate-100 text-slate-700' : 'bg-blue-50 text-blue-800'}">
+                ${u.isContract ? 'HĐLĐ' : u.similarGroup}
+              </span>
+            </td>
+            <td class="p-3 text-[11px] text-slate-600">${u.evaluatorName}</td>
+            <td class="p-3 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openAccountFormModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold" title="Sửa Họ tên, Tên tài khoản, Chức vụ, Đơn vị, Phân công, Mật khẩu">
+                Sửa
+              </button>
+              <button type="button" onclick="openTaskAssignModal('${u.id}')" class="px-2.5 py-1.5 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold" title="Xem / Chỉnh sửa Phiếu giao việc 70 điểm">
+                BM 02
+              </button>
+              <button type="button" onclick="resetAccountPwdFromTable('${u.id}')" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold" title="Đặt lại mật khẩu mặc định 123456">
+                Đặt lại MK
+              </button>
+              ${!isSelf ? `
+                <button type="button" onclick="openDeleteAccountModal('${u.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold" title="Xoá tài khoản">
+                  Xoá
+                </button>` : `<span class="px-2 py-1 text-[10px] font-bold text-slate-400">Đang ĐN</span>`}
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('acc-table-wrapper').innerHTML = `
+        <div class="mb-2 text-xs text-slate-500 font-semibold">Hiển thị <strong>${filtered.length}</strong> / <strong>${totalCount}</strong> tài khoản toàn trường</div>
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-700 font-extrabold uppercase text-[11px] border-b border-slate-200">
+            <tr>
+              <th class="p-3 text-center">STT</th>
+              <th class="p-3">Họ và tên / Chức vụ / Phân công</th>
+              <th class="p-3">Tên tài khoản (Username)</th>
+              <th class="p-3">Đơn vị &amp; Phiếu 70đ</th>
+              <th class="p-3 text-center">Nhóm ĐG</th>
+              <th class="p-3">Cấp đánh giá trực tiếp</th>
+              <th class="p-3 text-center">Thao tác (Hiệu trưởng)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || '<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">Không tìm thấy tài khoản phù hợp.</td></tr>'}
+          </tbody>
+        </table>`;
+    }
+
+    function autoSuggestUsername(fullName) {
+      const idVal = document.getElementById('afm-id').value;
+      if (idVal || isUsernameManuallyEdited) return;
+      let base = toSlugUsername(fullName);
+      if (!base) {
+        document.getElementById('afm-username').value = '';
+        return;
+      }
+      let candidate = base;
+      let counter = 2;
+      while (USERS_DATA.some(u => u.username.toLowerCase() === candidate)) {
+        candidate = base + counter;
+        counter++;
+      }
+      document.getElementById('afm-username').value = candidate;
+    }
+
+    function onAccountRolePresetChange(roleKey) {
+      const posEl = document.getElementById('afm-position');
+      const vtvlEl = document.getElementById('afm-vtvl');
+      const rankEl = document.getElementById('afm-rank');
+      const unitEl = document.getElementById('afm-unit');
+
+      if (roleKey === 'HT_SGD') {
+        unitEl.value = 'BGH';
+        posEl.value = 'Hiệu trưởng';
+        vtvlEl.value = 'VCQL 01/GD-THPT';
+        rankEl.value = 'Bậc 4';
+      } else if (roleKey === 'PHT_NHOM1') {
+        unitEl.value = 'BGH';
+        posEl.value = 'Phó Hiệu trưởng';
+        vtvlEl.value = 'VCQL 02/GD-THPT';
+        rankEl.value = 'Bậc 4';
+      } else if (roleKey === 'TT_NHOM1') {
+        if (unitEl.value === 'BGH') unitEl.value = 'TOAN';
+        posEl.value = 'Tổ trưởng ' + getUnitDisplayName(unitEl.value);
+        vtvlEl.value = 'VCQL 03/GD-THPT';
+        rankEl.value = 'Bậc 4';
+      } else if (roleKey === 'TP_NHOM1') {
+        if (unitEl.value === 'BGH') unitEl.value = 'TOAN';
+        posEl.value = 'Phó Tổ trưởng ' + getUnitDisplayName(unitEl.value);
+        vtvlEl.value = 'VCQL 04/GD-THPT';
+        rankEl.value = 'Bậc 4';
+      } else if (roleKey === 'NV_NHOM3') {
+        unitEl.value = 'VANPHONG';
+        posEl.value = 'Viên chức hỗ trợ';
+        vtvlEl.value = 'VCHT03/GD-THPT';
+        rankEl.value = 'VC Hỗ trợ';
+      } else if (roleKey === 'NV_HDLD') {
+        unitEl.value = 'VANPHONG';
+        posEl.value = 'Nhân viên Hợp đồng (HĐLĐ)';
+        vtvlEl.value = 'TVB.HDLD';
+        rankEl.value = 'HĐLĐ';
+      } else {
+        if (unitEl.value === 'BGH' || unitEl.value === 'VANPHONG') unitEl.value = 'TOAN';
+        posEl.value = 'Giáo viên ' + getUnitDisplayName(unitEl.value).replace('Tổ ', 'Môn ');
+        vtvlEl.value = 'CMNV 01/GD-THPT';
+        rankEl.value = 'Bậc 3';
+      }
+    }
+
+    function openAccountFormModal(userId) {
+      if (!currentUser || currentUser.roleType !== 'HT') return;
+      document.getElementById('afm-error').classList.add('hidden');
+      const unameInput = document.getElementById('afm-username');
+      const pwdLbl = document.getElementById('afm-pwd-label');
+      const regenWrap = document.getElementById('afm-regen-wrap');
+      const regenChk = document.getElementById('afm-regen-tasks');
+      unameInput.oninput = () => { isUsernameManuallyEdited = unameInput.value.trim().length > 0; };
+
+      if (!userId) {
+        isUsernameManuallyEdited = false;
+        document.getElementById('afm-title').textContent = 'Thêm tài khoản Viên chức / Người lao động mới';
+        if (pwdLbl) pwdLbl.textContent = 'Mật khẩu khởi tạo ban đầu';
+        if (regenWrap) regenWrap.classList.add('hidden');
+        if (regenChk) regenChk.checked = false;
+        document.getElementById('afm-id').value = '';
+        document.getElementById('afm-name').value = '';
+        document.getElementById('afm-username').value = '';
+        document.getElementById('afm-unit').value = 'TOAN';
+        document.getElementById('afm-role-group').value = 'GV_NHOM2';
+        document.getElementById('afm-position').value = 'Giáo viên Môn Toán';
+        document.getElementById('afm-vtvl').value = 'CMNV 01/GD-THPT';
+        document.getElementById('afm-rank').value = 'Bậc 3';
+        document.getElementById('afm-assignment').value = 'Thực hiện giảng dạy và công tác chuyên môn theo phân công của nhà trường.';
+        document.getElementById('afm-password').value = '123456';
+        document.getElementById('afm-require-change').checked = true;
+      } else {
+        const u = USERS_DATA.find(x => x.id === userId);
+        if (!u) return;
+        isUsernameManuallyEdited = true;
+        document.getElementById('afm-title').textContent = `Sửa đổi tài khoản: ${u.name} (${u.username})`;
+        if (pwdLbl) pwdLbl.textContent = 'Đặt lại mật khẩu mới (để trống nếu giữ nguyên)';
+        if (regenWrap) regenWrap.classList.remove('hidden');
+        if (regenChk) regenChk.checked = false;
+        document.getElementById('afm-id').value = u.id;
+        document.getElementById('afm-name').value = u.name;
+        document.getElementById('afm-username').value = u.username;
+        document.getElementById('afm-unit').value = u.unitId;
+        document.getElementById('afm-role-group').value = getRoleGroupKeyOfUser(u);
+        document.getElementById('afm-position').value = u.position;
+        document.getElementById('afm-vtvl').value = u.vtvlCode;
+        document.getElementById('afm-rank').value = u.rank;
+        document.getElementById('afm-assignment').value = ensureAssignmentRecord(u).assignmentNote || u.assignment;
+        document.getElementById('afm-password').value = '';
+        document.getElementById('afm-require-change').checked = !ensureAuthRecord(u).changed;
+      }
+
+      document.getElementById('account-form-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAccountFormModal() {
+      document.getElementById('account-form-modal').classList.add('hidden');
+    }
+
+    function buildDefaultTasksForNewAccount(roleKey, unitId, positionText, rankText, assignText) {
+      const uName = getUnitDisplayName(unitId).replace('Tổ ', '');
+      if (roleKey === 'TT_NHOM1') {
+        if (unitId === 'VANPHONG') {
+          const sampleTtVp = DEFAULT_USERS_DATA.find(x => x.id === 'tt-vanphong');
+          return JSON.parse(JSON.stringify(sampleTtVp.tasks));
+        }
+        return buildHeadTasks(uName, assignText || positionText);
+      }
+      if (roleKey === 'TP_NHOM1') {
+        return buildDeputyTasks(uName, assignText || positionText);
+      }
+      if (roleKey === 'PHT_NHOM1' || roleKey === 'HT_SGD') {
+        const samplePht = DEFAULT_USERS_DATA.find(x => x.roleType === 'PHT');
+        return JSON.parse(JSON.stringify(samplePht.tasks));
+      }
+      if (roleKey === 'NV_NHOM3' || roleKey === 'NV_HDLD') {
+        const sampleVp = DEFAULT_USERS_DATA.find(x => x.id === 'vp-vulanh');
+        return JSON.parse(JSON.stringify(sampleVp.tasks));
+      }
+      const rk = rankText.includes('4') ? 'Bậc 4' : 'Bậc 3';
+      return buildTeacherTasks(uName, rk, assignText || positionText, false, '');
+    }
+
+    function resolveRoleMetadata(roleKey, unitId) {
+      const uCfg = UNITS_CONFIG.find(x => x.id === unitId);
+      const htUser = USERS_DATA.find(x => x.roleType === 'HT') || { id: 'ht-tuyen', name: 'Trần Văn Tuyền' };
+      if (roleKey === 'HT_SGD') {
+        return {
+          roleType: 'HT', isDeputy: false, roleLabel: 'Hiệu trưởng', similarGroup: 'SGD',
+          isContract: false, noOrgCol: true,
+          evaluatorId: 'SGD', evaluatorName: 'Giám đốc SỞ GDĐT NINH BÌNH'
+        };
+      }
+      if (roleKey === 'PHT_NHOM1') {
+        return {
+          roleType: 'PHT', isDeputy: false, roleLabel: 'Phó Hiệu trưởng', similarGroup: 'NHOM1',
+          isContract: false, noOrgCol: true,
+          evaluatorId: htUser.id, evaluatorName: `Ông ${htUser.name} – Hiệu trưởng`
+        };
+      }
+      if (roleKey === 'TT_NHOM1') {
+        return {
+          roleType: 'TT', isDeputy: false, roleLabel: unitId === 'VANPHONG' ? 'Tổ trưởng VP' : 'Tổ trưởng CM', similarGroup: 'NHOM1',
+          isContract: false, noOrgCol: true,
+          evaluatorId: htUser.id, evaluatorName: `Ông ${htUser.name} – Hiệu trưởng`
+        };
+      }
+      if (roleKey === 'TP_NHOM1') {
+        return {
+          roleType: 'GV', isDeputy: true, roleLabel: 'Phó Tổ trưởng CM', similarGroup: 'NHOM1',
+          isContract: false, noOrgCol: false,
+          evaluatorId: uCfg ? uCfg.headId : htUser.id,
+          evaluatorName: uCfg ? `${uCfg.headName} – Tổ trưởng ${uCfg.name}` : htUser.name
+        };
+      }
+      if (roleKey === 'NV_NHOM3') {
+        return {
+          roleType: 'NV', isDeputy: false, roleLabel: 'Viên chức hỗ trợ', similarGroup: 'NHOM3',
+          isContract: false, noOrgCol: false,
+          evaluatorId: uCfg ? uCfg.headId : 'tt-vanphong',
+          evaluatorName: uCfg ? `${uCfg.headName} – Tổ trưởng ${uCfg.name}` : 'Tổ trưởng Tổ Văn phòng'
+        };
+      }
+      if (roleKey === 'NV_HDLD') {
+        return {
+          roleType: 'NV', isDeputy: false, roleLabel: 'Nhân viên HĐLĐ', similarGroup: 'NHOM3',
+          isContract: true, noOrgCol: false,
+          evaluatorId: uCfg ? uCfg.headId : 'tt-vanphong',
+          evaluatorName: uCfg ? `${uCfg.headName} – Tổ trưởng ${uCfg.name}` : 'Tổ trưởng Tổ Văn phòng'
+        };
+      }
+      return {
+        roleType: 'GV', isDeputy: false, roleLabel: 'Giáo viên THPT', similarGroup: 'NHOM2',
+        isContract: false, noOrgCol: false,
+        evaluatorId: uCfg ? uCfg.headId : htUser.id,
+        evaluatorName: uCfg ? `${uCfg.headName} – Tổ trưởng ${uCfg.name}` : htUser.name
+      };
+    }
+
+    function submitAccountForm(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.roleType !== 'HT') return;
+
+      const editId = document.getElementById('afm-id').value.trim();
+      const name = document.getElementById('afm-name').value.trim();
+      const username = toSlugUsername(document.getElementById('afm-username').value) || toSlugUsername(name);
+      const unitId = document.getElementById('afm-unit').value;
+      const roleKey = document.getElementById('afm-role-group').value;
+      const position = document.getElementById('afm-position').value.trim();
+      const vtvlCode = document.getElementById('afm-vtvl').value.trim();
+      const rank = document.getElementById('afm-rank').value.trim();
+      const assignment = document.getElementById('afm-assignment').value.trim();
+      const pwdInput = document.getElementById('afm-password').value.trim();
+      const requireChange = document.getElementById('afm-require-change').checked;
+      const regenTasks = document.getElementById('afm-regen-tasks')?.checked || false;
+      const errEl = document.getElementById('afm-error');
+
+      if (!name || !username) {
+        errEl.textContent = 'Vui lòng nhập đầy đủ Họ và tên và Tên tài khoản đăng nhập hợp lệ!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (USERS_DATA.some(u => u.username.toLowerCase() === username && u.id !== editId)) {
+        errEl.textContent = `Tên tài khoản "${username}" đã tồn tại trên hệ thống. Vui lòng chọn tên tài khoản khác!`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const meta = resolveRoleMetadata(roleKey, unitId);
+      const unitName = getUnitDisplayName(unitId);
+
+      if (!editId) {
+        // THÊM TÀI KHOẢN MỚI + KHỞI TẠO PHIẾU GIAO VIỆC CHUẨN 70 ĐIỂM & BẢNG CHẤM CÁC KỲ
+        const newId = 'usr-' + Date.now();
+        const tasks = buildDefaultTasksForNewAccount(roleKey, unitId, position, rank, assignment);
+        const newUser = {
+          id: newId,
+          username,
+          name,
+          roleType: meta.roleType,
+          isDeputy: meta.isDeputy,
+          roleLabel: meta.roleLabel,
+          position,
+          vtvlCode,
+          rank,
+          unitId,
+          unitName,
+          similarGroup: meta.similarGroup,
+          isContract: meta.isContract,
+          noOrgCol: meta.noOrgCol,
+          evaluatorId: meta.evaluatorId,
+          evaluatorName: meta.evaluatorName,
+          assignment: assignment || position,
+          tasks
+        };
+
+        USERS_DATA.push(newUser);
+        syncUnitConfigsFromUsers();
+
+        const initPwd = pwdInput || '123456';
+        appState.auth[newId] = {
+          password: initPwd,
+          changed: !requireChange && initPwd !== '123456',
+          updatedAt: '15/12/2026'
+        };
+        ensureAssignmentRecord(newUser);
+        appState.records[newId] = {};
+        PERIODS_LIST.forEach(p => {
+          appState.records[newId][p.key] = createDefaultRecordForPeriod(newUser, p.key);
+        });
+        appState.annualNotes[newId] = {
+          orgStrengths: 'Chấp hành tốt chủ trương, pháp luật, kỷ luật chuyên môn; hoàn thành đầy đủ nhiệm vụ được giao.',
+          orgWeaknesses: 'Không.',
+          htStrengths: 'Tinh thần trách nhiệm tốt, phối hợp hiệu quả với tập thể.',
+          htWeaknesses: 'Tiếp tục phát huy năng lực chuyên môn và chuyển đổi số.',
+          actionPlan: 'Không.'
+        };
+
+        saveState();
+        populateLoginSelect();
+        populateUnitSelectorsByRole();
+        updateAllPersonnelCounters();
+        renderMainNavTabs();
+        closeAccountFormModal();
+        renderAccountsManageView();
+        showToast(`Đã thêm tài khoản mới: ${newUser.name} (TK: ${newUser.username}) kèm Phiếu giao việc 70đ! Tổng số: ${USERS_DATA.length} tài khoản.`);
+      } else {
+        // SỬA ĐỔI TÀI KHOẢN HIỆN CÓ
+        const u = USERS_DATA.find(x => x.id === editId);
+        if (!u) return;
+
+        u.name = name;
+        u.username = username;
+        u.unitId = unitId;
+        u.unitName = unitName;
+        u.position = position;
+        u.vtvlCode = vtvlCode;
+        u.rank = rank;
+        u.assignment = assignment;
+        u.roleType = meta.roleType;
+        u.isDeputy = meta.isDeputy;
+        u.roleLabel = meta.roleLabel;
+        u.similarGroup = meta.similarGroup;
+        u.isContract = meta.isContract;
+        u.noOrgCol = meta.noOrgCol;
+        u.evaluatorId = meta.evaluatorId;
+        u.evaluatorName = meta.evaluatorName;
+        if (u.retiredFromDec2026 && !name.toLowerCase().includes('nghỉ')) {
+          u.retiredFromDec2026 = false;
+        }
+
+        const asg = ensureAssignmentRecord(u);
+        asg.assignmentNote = assignment;
+
+        if (regenTasks) {
+          const freshTasks = buildDefaultTasksForNewAccount(roleKey, unitId, position, rank, assignment);
+          u.tasks = freshTasks;
+          asg.tasks = JSON.parse(JSON.stringify(freshTasks));
+          PERIODS_LIST.forEach(p => {
+            appState.records[u.id][p.key] = createDefaultRecordForPeriod(u, p.key);
+          });
+        }
+
+        const authRec = ensureAuthRecord(u);
+        if (pwdInput) {
+          authRec.password = pwdInput;
+        }
+        authRec.changed = !requireChange && authRec.password !== '123456';
+        authRec.updatedAt = '15/12/2026';
+
+        syncUnitConfigsFromUsers();
+        USERS_DATA.forEach(member => {
+          if (member.evaluatorId === u.id) {
+            member.evaluatorName = u.roleType === 'HT'
+              ? `Ông ${u.name} – Hiệu trưởng`
+              : `${u.name} – Tổ trưởng ${u.unitName}`;
+          }
+        });
+
+        if (currentUser.id === u.id) {
+          document.getElementById('current-user-name').textContent = u.name;
+          document.getElementById('current-user-role').textContent = `${u.position} • ${u.unitName}`;
+        }
+
+        saveState();
+        populateLoginSelect();
+        populateUnitSelectorsByRole();
+        updateAllPersonnelCounters();
+        renderMainNavTabs();
+        closeAccountFormModal();
+        renderAccountsManageView();
+        showToast(`Đã cập nhật tài khoản ${u.name} (TK: ${u.username}) thành công!`);
+      }
+    }
+
+    function resetAccountPwdFromTable(staffId) {
+      if (!currentUser || currentUser.roleType !== 'HT') return;
+      const staff = USERS_DATA.find(u => u.id === staffId);
+      if (!staff) return;
+      appState.auth[staff.id] = { password: '123456', changed: false, updatedAt: null };
+      saveState();
+      populateLoginSelect();
+      renderAccountsManageView();
+      showToast(`Đã đặt lại mật khẩu mặc định (123456) cho tài khoản ${staff.username} (${staff.name})!`);
+    }
+
+    function openDeleteAccountModal(userId) {
+      if (!currentUser || currentUser.roleType !== 'HT') return;
+      if (userId === currentUser.id) {
+        showToast('Không thể xoá tài khoản Hiệu trưởng đang đăng nhập!');
+        return;
+      }
+      const u = USERS_DATA.find(x => x.id === userId);
+      if (!u) return;
+      pendingDeleteUserId = userId;
+      document.getElementById('dam-desc').innerHTML = `Bạn có chắc chắn muốn xoá tài khoản <strong>${u.name}</strong> (Tên đăng nhập: <strong class="font-mono text-navy-900">${u.username}</strong> — ${u.position}, ${u.unitName}) khỏi hệ thống? Sau khi xoá, tổng số nhân sự toàn trường sẽ tự động cập nhật lại từ <strong>${USERS_DATA.length}</strong> còn <strong>${USERS_DATA.length - 1}</strong> tài khoản.`;
+      document.getElementById('delete-account-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDeleteAccountModal() {
+      pendingDeleteUserId = null;
+      document.getElementById('delete-account-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteAccount() {
+      if (!pendingDeleteUserId || !currentUser || currentUser.roleType !== 'HT') return;
+      const idx = USERS_DATA.findIndex(u => u.id === pendingDeleteUserId);
+      if (idx === -1) {
+        closeDeleteAccountModal();
+        return;
+      }
+      const removed = USERS_DATA.splice(idx, 1)[0];
+      delete appState.auth[removed.id];
+      delete appState.assignments[removed.id];
+      delete appState.records[removed.id];
+      delete appState.annualNotes[removed.id];
+
+      syncUnitConfigsFromUsers();
+      saveState();
+      populateLoginSelect();
+      populateUnitSelectorsByRole();
+      updateAllPersonnelCounters();
+      closeDeleteAccountModal();
+      renderMainNavTabs();
+      renderAccountsManageView();
+      showToast(`Đã xoá tài khoản ${removed.name} (${removed.username}). Tổng số nhân sự toàn trường hiện tại: ${USERS_DATA.length} tài khoản.`);
+    }
+
+    function exportAccountsListExcel() {
+      const rows = USERS_DATA.map((u, idx) => {
+        const authRec = ensureAuthRecord(u);
+        return {
+          'STT': idx + 1,
+          'Họ và tên': u.name,
+          'Tên tài khoản (Username)': u.username,
+          'Trạng thái mật khẩu': authRec.changed ? 'Đã đổi mật khẩu riêng' : 'Mặc định (123456)',
+          'Chức vụ / Vị trí việc làm': u.position,
+          'Mã VTVL': u.vtvlCode,
+          'Bậc / Phân loại': u.rank,
+          'Đơn vị công tác': u.unitName,
+          'Nhóm đánh giá': u.isContract ? 'HĐLĐ' : u.similarGroup,
+          'Người đánh giá trực tiếp': u.evaluatorName,
+          'Phân công chuyên môn': ensureAssignmentRecord(u).assignmentNote || u.assignment
+        };
+      });
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 20 }, { wch: 22 }, { wch: 26 }, { wch: 16 }, { wch: 12 }, { wch: 22 }, { wch: 12 }, { wch: 28 }, { wch: 45 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Danh_Sach_Tai_Khoan');
+        XLSX.writeFile(wb, `Danh_Sach_${USERS_DATA.length}_Tai_Khoan_THPT_Tran_Van_Bao.xlsx`);
+        showToast(`Đã xuất danh sách ${USERS_DATA.length} tài khoản ra tệp Excel!`);
+      }
+    }
+
+    // KHỞI ĐỘNG ỨNG DỤNG KHI TẢI TRANG
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateLoginSelect();
+      updateAllPersonnelCounters();
+      lucide.createIcons();
+    });
+  </script>
+
+  <!-- MODAL HƯỚNG DẪN ĐƯA LÊN WEB & ĐỒNG BỘ ĐA NGƯỜI DÙNG (ĐỊNH DẠNG HTML TRỰC QUAN) -->
+  <div id="web-deploy-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="globe" class="w-5 h-5 text-amber-300"></i>
+          <h3 class="font-extrabold text-base">Hướng dẫn Đưa Hệ thống KPI Trường THPT Trần Văn Bảo lên Internet</h3>
+        </div>
+        <button type="button" onclick="document.getElementById('web-deploy-guide-modal').classList.add('hidden')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed">
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+          <div class="font-extrabold text-navy-900 text-sm mb-1">Bước 1: Lưu tệp <code class="px-1.5 py-0.5 bg-white rounded border">index.html</code> về máy tính</div>
+          <p>Tải tệp <strong>index.html</strong> này về máy tính và đặt vào một thư mục mới tên là <code class="font-mono font-bold">kpi-tran-van-bao</code> (giữ nguyên tên tệp viết thường là <code class="font-mono font-bold">index.html</code>).</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-extrabold text-navy-900 text-sm">Bước 2: Phát hành miễn phí lên tên miền <code class="text-blue-700">.vercel.app</code></div>
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>Truy cập <strong>github.com</strong> &rarr; Đăng nhập &rarr; Bấm dấu <strong>(+) &gt; New repository</strong> &rarr; Đặt tên <code class="font-mono font-bold">kpi-thpt-tran-van-bao</code> &rarr; Bấm <strong>Create repository</strong>.</li>
+            <li>Chọn <strong>uploading an existing file</strong> &rarr; Kéo tệp <code class="font-mono font-bold">index.html</code> thả vào và bấm <strong>Commit changes</strong>.</li>
+            <li>Truy cập <strong>vercel.com</strong> &rarr; Đăng nhập bằng GitHub &rarr; Bấm <strong>Add New... &gt; Project</strong> &rarr; Chọn kho <code class="font-mono font-bold">kpi-thpt-tran-van-bao</code> &rarr; Bấm <strong>Deploy</strong>.</li>
+            <li>Sau 15 giây, trường sẽ có ngay đường dẫn chính thức: <strong class="text-blue-700">https://kpi-thpt-tran-van-bao.vercel.app</strong></li>
+          </ol>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="font-extrabold text-amber-950 text-sm">Bước 3: Kết nối Cơ sở dữ liệu đồng bộ giữa các máy tính &amp; điện thoại (Google Firebase)</div>
+          <ol class="list-decimal pl-5 space-y-1 text-amber-950">
+            <li>Truy cập <strong>console.firebase.google.com</strong> bằng Gmail của nhà trường &rarr; Bấm <strong>Create a project</strong> (<code class="font-mono font-bold">kpi-thpt-tran-van-bao</code>).</li>
+            <li>Vào mục <strong>Build &gt; Realtime Database</strong> &rarr; Bấm <strong>Create Database</strong> &rarr; Chọn máy chủ <strong>Singapore (asia-southeast1)</strong> &rarr; Chọn <strong>Start in test mode</strong> &rarr; <strong>Enable</strong>.</li>
+            <li>Vào biểu tượng bánh răng <strong>Project settings</strong> &rarr; Kéo xuống chọn biểu tượng Web <code class="font-mono font-bold">&lt;/&gt;</code> &rarr; Đặt tên <code class="font-mono">Web KPI</code> &rarr; Sao chép đoạn mã <code class="font-mono font-bold">firebaseConfig</code> gửi lại vào khung chat để tích hợp đồng bộ đám mây tự động.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="document.getElementById('web-deploy-guide-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">Đóng hướng dẫn</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
